@@ -752,8 +752,8 @@ async function NeptunesPrideAgent() {
     const HEAD = 0;
     let count = 0;
     while (
-      allMyStars[HEAD].uce <= universe.player.cash &&
-      HEAD < allMyStars.length
+      HEAD < allMyStars.length &&
+      allMyStars[HEAD].uce <= universe.player.cash
     ) {
       if (buy === "E") {
         allMyStars[HEAD].totaluce += allMyStars[HEAD].uce;
@@ -791,6 +791,22 @@ async function NeptunesPrideAgent() {
     return buyAllTheInfra(allMyStars, techType, buy).count;
   }
   async function economistReport() {
+    // The report spends the player's cash to see what it would buy, so put
+    // everything back even if it fails.
+    const { cash, total_economy, total_industry, total_science } =
+      NeptunesPride.universe.player;
+    try {
+      await buildEconomistReport();
+    } finally {
+      // Looked up again, because the game may have refreshed in the meantime.
+      const player = NeptunesPride.universe.player;
+      player.cash = cash;
+      player.total_economy = total_economy;
+      player.total_industry = total_industry;
+      player.total_science = total_science;
+    }
+  }
+  async function buildEconomistReport() {
     const output = [];
     const universe = NeptunesPride.universe;
     const me = { ...universe.player };
@@ -799,8 +815,6 @@ async function NeptunesPrideAgent() {
     const myCash = me?.cash || 1000;
     universe.player.cash = myCash;
     const preEcon = universe.player.total_economy;
-    const preInd = universe.player.total_industry;
-    const preSci = universe.player.total_science;
     const buyAllTheThings = (
       balance: number,
       techType: "terra" | "bank" | "none",
@@ -1023,11 +1037,6 @@ async function NeptunesPrideAgent() {
     output.push("--- Communal Economy ---");
     output.push(`[[upgrade:e:${upgradeAll.join(":")}]]`);
 
-    console.log(`Reset player's cash to ${originalCash}`);
-    universe.player.cash = originalCash;
-    universe.player.total_economy = preEcon;
-    universe.player.total_industry = preInd;
-    universe.player.total_science = preSci;
     prepReport("economists", output);
   }
   defineHotkey(
