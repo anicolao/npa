@@ -1485,6 +1485,7 @@ async function NeptunesPrideAgent() {
 
   let colorMap = colors.flatMap((_x) => colors);
   let shapeMap = colorMap.map((_x, i) => Math.floor(i / 8));
+  let shapesLoaded = false;
   const setPlayerColor = (uid: number, color: string) => {
     //console.log(`Set player color to ${color} for ${uid}`);
     const player = NeptunesPride.universe.galaxy.players[uid];
@@ -1535,8 +1536,11 @@ async function NeptunesPrideAgent() {
     if (
       galaxy.players[1].shape !== undefined &&
       shapeMap &&
-      NeptunesPride.gameVersion === "proteus"
+      (NeptunesPride.gameVersion === "proteus" || isNP4()) &&
+      !shapesLoaded
     ) {
+      // Only once, so that this doesn't undo shapes the player has chosen.
+      shapesLoaded = true;
       shapeMap = shapeMap.map((_, i) => {
         const uid = i + (isNP4() ? 1 : 0);
         if (galaxy.players[uid] !== undefined) {
@@ -4809,11 +4813,14 @@ async function NeptunesPrideAgent() {
     const player = NeptunesPride.universe.player;
     settings.whitePlayer = !settings.whitePlayer;
     if (settings.whitePlayer) {
+      const color = playerToColorMap(player);
+      if (color !== "#ffffff") {
+        player.prevColor = color;
+      }
       setPlayerColor(player.uid, "#ffffff");
     } else {
       if (NeptunesPride.gameVersion === "proteus" || isNP4()) {
-        console.log(`PREV COLOR ${player.prevColor}`, player);
-        setPlayerColor(player.uid, player.prevColor);
+        setPlayerColor(player.uid, player.prevColor ?? player.originalColor);
       } else {
         if (player.prevColor !== undefined) {
           setPlayerColor(player.uid, player.prevColor);
@@ -4916,6 +4923,7 @@ async function NeptunesPrideAgent() {
         }
         store.get("shapeMap").then((s) => {
           shapeMap = s.split(" ").map((x: string) => +x);
+          shapesLoaded = true;
           recolorPlayers();
           NeptunesPride.np.trigger("refresh_interface");
           mapRebuild();
