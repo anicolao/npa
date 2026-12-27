@@ -4364,16 +4364,18 @@ async function NeptunesPrideAgent() {
 
       sideMenu.spacer = new UI.Widget("rel").size(160, 48).roost(sideMenu);
 
+      // Added before the buttons, because it overlaps them and would otherwise
+      // take their clicks.
+      new UI.Text("", "pad12 txt_right")
+        .grid(0, -0.25, 18, 4.5)
+        .rawHTML("<span float='right'>Hotkey</span>")
+        .roost(sideMenu);
+
       sideMenu.showBtn = new UI.IconButton("icon-menu", "hide_npa_menu")
         .grid(0, 0, 3, 3)
         .roost(sideMenu);
       sideMenu.showBtn = new UI.IconButton("icon-eye", "hide_npa_menu")
         .grid(2.5, 0, 3, 3)
-        .roost(sideMenu);
-
-      new UI.Text("", "pad12 txt_right")
-        .grid(0, -0.25, 18, 4.5)
-        .rawHTML("<span float='right'>Hotkey</span>")
         .roost(sideMenu);
 
       for (const k in npaReportNames) {
