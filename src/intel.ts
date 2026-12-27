@@ -6378,7 +6378,7 @@ async function NeptunesPrideAgent() {
     }
     prepReport("games", output);
   };
-  defineHotkey("ctrl+g", pastGames, "Show past games.", "games");
+  defineHotkey("ctrl+shift+g", pastGames, "Show past games.", "games");
 
   const mergeAllKeys = async () => {
     const allkeys = (await store.keys()) as string[];
